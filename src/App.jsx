@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ClientPortalPage from './pages/ClientPortalPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import VerifyPolicyPage from './pages/VerifyPolicyPage';
 import WhatsAppButton from './components/WhatsAppButton';
 
 function ProtectedRoute({ children }) {
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registro" element={<RegisterPage />} />
+          <Route path="/verificar" element={<VerifyPolicyPage />} />
           <Route
             path="/mi-perfil"
             element={

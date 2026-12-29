@@ -23,6 +23,7 @@ import {
 import BrandLogo from '../components/BrandLogo';
 import OnlinePaymentPanel from '../components/portal/OnlinePaymentPanel';
 import ReceiptModal from '../components/portal/ReceiptModal';
+import PolicyCertificateModal from '../components/portal/PolicyCertificateModal';
 import SupportEventModal from '../components/portal/SupportEventModal';
 import { useAuth } from '../context/AuthContext';
 import { planConfig, formatCurrency, getWhatsAppUrl } from '../config/planConfig';
@@ -47,6 +48,7 @@ export default function ClientPortalPage() {
   const [activeTab, setActiveTab] = useState(initialTab);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const [certificateOpen, setCertificateOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
 
   // Estado para formulario de datos del asociado
@@ -271,6 +273,14 @@ export default function ClientPortalPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setCertificateOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-brand-blue/25 bg-white px-3.5 py-2 text-xs font-semibold text-brand-blue hover:bg-brand-blue/5"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Certificado PDF / QR
+              </button>
               <a
                 href={getWhatsAppUrl(
                   `Hola ${planConfig.companyName}, soy ${user.fullName} (Póliza ${user.policy.number}) y necesito soporte.`
@@ -698,6 +708,11 @@ export default function ClientPortalPage() {
         payment={selectedReceipt}
         user={user}
         onClose={() => setSelectedReceipt(null)}
+      />
+      <PolicyCertificateModal
+        open={certificateOpen}
+        user={user}
+        onClose={() => setCertificateOpen(false)}
       />
       <SupportEventModal
         open={supportOpen}

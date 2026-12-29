@@ -495,6 +495,9 @@ export default function LandingPage() {
               >
                 Aviso de privacidad
               </button>
+              <Link to="/verificar" className="transition hover:text-brand-gold">
+                Verificar póliza
+              </Link>
               <Link to="/login" className="transition hover:text-brand-gold">
                 Portal de clientes
               </Link>

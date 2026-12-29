@@ -18,6 +18,8 @@ import {
   X,
   Save,
   RefreshCw,
+  Upload,
+  BarChart3,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
@@ -45,6 +47,7 @@ export default function AdminDashboardPage() {
   const [events, setEvents] = useState(() => adminService.getEvents());
   const [settings, setSettings] = useState(() => adminService.getPlanSettings());
   const [settingsSaved, setSettingsSaved] = useState(false);
+  const [bulkMessage, setBulkMessage] = useState('');
 
   // Filtros
   const [searchTerm, setSearchTerm] = useState('');
@@ -169,6 +172,27 @@ export default function AdminDashboardPage() {
     adminService.savePlanSettings(settings);
     setSettingsSaved(true);
     setTimeout(() => setSettingsSaved(false), 3000);
+  };
+
+  const handleBulkCsvUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const text = String(evt.target?.result || '');
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      // Formato esperado: Nombre,Correo,Telefono,Empresa
+      const parsed = lines.slice(1).map((line) => {
+        const [fullName, email, phone, company] = line.split(',').map((s) => (s || '').trim());
+        return { fullName, email, phone, company };
+      });
+      const count = adminService.bulkImportAssociates(parsed);
+      refreshData();
+      setBulkMessage(`Se importaron ${count} asociados nuevos desde el archivo CSV.`);
+      setTimeout(() => setBulkMessage(''), 5000);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   return (
@@ -365,6 +389,45 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
+              {/* Gráfica visual de Cobranza y Vigencia */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-brand-blue" />
+                    <h2 className="font-display text-base font-bold text-brand-dark">
+                      Proyección de Ingresos y Retención
+                    </h2>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-500">
+                    Ingreso mensual recurrente (MRR):{' '}
+                    <strong className="text-brand-blue">
+                      {formatCurrency(kpis.active * settings.monthlyCost)}
+                    </strong>
+                  </span>
+                </div>
+
+                <div className="mt-5 grid grid-cols-6 items-end gap-3 pt-4 sm:gap-5">
+                  {[
+                    { mes: 'Jul', pct: 45 },
+                    { mes: 'Ago', pct: 58 },
+                    { mes: 'Sep', pct: 64 },
+                    { mes: 'Oct', pct: 76 },
+                    { mes: 'Nov', pct: 88 },
+                    { mes: 'Dic', pct: 100 },
+                  ].map((bar) => (
+                    <div key={bar.mes} className="flex flex-col items-center gap-2">
+                      <div className="flex h-28 w-full items-end rounded-xl bg-slate-100 p-1">
+                        <div
+                          style={{ height: `${bar.pct}%` }}
+                          className="w-full rounded-lg bg-gradient-to-t from-brand-blue to-brand-amber transition-all"
+                        />
+                      </div>
+                      <span className="text-xs font-semibold text-slate-500">{bar.mes}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               {/* Resumen rápido de eventos y últimos pagos */}
               <div className="grid gap-6 lg:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -467,7 +530,17 @@ export default function AdminDashboardPage() {
                     className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-brand-blue"
                   />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-3.5 py-2 text-xs font-bold text-brand-blue hover:bg-brand-blue hover:text-white">
+                    <Upload className="h-3.5 w-3.5" />
+                    Alta masiva CSV
+                    <input
+                      type="file"
+                      accept=".csv"
+                      onChange={handleBulkCsvUpload}
+                      className="hidden"
+                    />
+                  </label>
                   {[
                     { id: 'all', label: 'Todos' },
                     { id: 'activa', label: 'Activas' },
@@ -488,6 +561,12 @@ export default function AdminDashboardPage() {
                   ))}
                 </div>
               </div>
+
+              {bulkMessage && (
+                <div className="border-b border-emerald-200 bg-emerald-50 px-5 py-2.5 text-xs font-semibold text-emerald-700">
+                  {bulkMessage}
+                </div>
+              )}
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -594,6 +673,12 @@ export default function AdminDashboardPage() {
                   Exportar CSV
                 </button>
               </div>
+
+              {bulkMessage && (
+                <div className="border-b border-emerald-200 bg-emerald-50 px-5 py-2.5 text-xs font-semibold text-emerald-700">
+                  {bulkMessage}
+                </div>
+              )}
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">

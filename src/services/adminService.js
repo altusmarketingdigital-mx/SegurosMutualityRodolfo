@@ -168,4 +168,47 @@ export const adminService = {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     return settings;
   },
+
+  bulkImportAssociates(rows) {
+    const users = loadUsers();
+    const now = new Date();
+    const created = [];
+
+    rows.forEach((row, idx) => {
+      const email = (row.email || '').trim().toLowerCase();
+      if (!email || users.some((u) => u.email.toLowerCase() === email)) return;
+
+      const newUser = {
+        id: `usr_bulk_${Date.now()}_${idx}`,
+        role: 'client',
+        email,
+        password: row.password || 'Mutuality2026!',
+        fullName: (row.fullName || 'Asociado Corporativo').trim(),
+        phone: (row.phone || '').trim(),
+        address: '',
+        company: (row.company || 'Alta Masiva Corporativa').trim(),
+        createdAt: now.toISOString(),
+        policy: {
+          number: `MUT-${now.getFullYear()}-${String(Math.floor(10000 + Math.random() * 89999))}`,
+          status: 'activa',
+          monthlyCost: planConfig.monthlyCost,
+          insuredAmount: planConfig.insuredAmount,
+          nextPaymentDate: new Date(now.getFullYear(), now.getMonth() + 1, now.getDate())
+            .toISOString()
+            .split('T')[0],
+          autoRenew: true,
+          eventsUsedThisYear: 0,
+          eventsLimitPerYear: planConfig.eventsPerYear,
+          activatedAt: now.toISOString().split('T')[0],
+        },
+        payments: [],
+        beneficiaries: [],
+      };
+      users.push(newUser);
+      created.push(newUser);
+    });
+
+    saveUsers(users);
+    return created.length;
+  },
 };
