@@ -8,13 +8,13 @@
 
 export const planConfig = {
   // Identidad de la empresa
-  companyName: 'Mutuality',
-  companySubtitle: 'Asistencia Funeraria',
-  legalName: 'Mutuality Protección Familiar S.A. de C.V.',
+  companyName: 'Seguros Mutuality',
+  companySubtitle: 'Protección Patrimonial',
+  legalName: 'Seguros Mutuality Protección Patrimonial S.A. de C.V.',
   tagline: 'Respaldo humano y tranquilo para los momentos que más importan.',
 
   // Logo: coloca tu archivo en `public/logo.svg` o `public/logo.png` y actualiza esta ruta
-  logoUrl: '/logo.svg',
+  logoUrl: '/logo.png',
   // Opcional: versión clara del logo para fondos oscuros (Sidebar / Footer). Si es null, usa el filtro/badge automático.
   logoLightUrl: null,
 
@@ -35,12 +35,13 @@ export const planConfig = {
   supportEmail: 'atencion@mutuality.mx',
   supportHours: 'Atención a eventos 24/7 los 365 días del año',
 
-  // Colores corporativos (referencia de marca)
+  // Colores corporativos (extraídos de logocolor.ai)
   colors: {
-    primaryBlue: '#004B84', // PANTONE 301 C
-    darkBlue: '#00355E',
-    amber: '#E38916', // PANTONE 144 C
-    gold: '#F2A71B', // PANTONE 130 C
+    primaryBlue: '#004482',
+    darkBlue: '#002F5C',
+    amber: '#D8712F',
+    gold: '#E2972C',
+    gray: '#585858',
     surface: '#F8FAFC',
     text: '#334155',
   },

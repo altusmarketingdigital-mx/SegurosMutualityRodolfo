@@ -47,7 +47,7 @@ export default function BrandLogo({ variant = 'default', className = '' }) {
       <img
         src={src}
         alt={`${planConfig.companyName} - ${planConfig.companySubtitle}`}
-        className="h-9 w-auto object-contain"
+        className="h-10 w-auto object-contain sm:h-11"
         onError={() => setImgError(true)}
       />
     </div>

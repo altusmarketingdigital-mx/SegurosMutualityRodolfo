@@ -5,10 +5,11 @@ export default {
     extend: {
       colors: {
         brand: {
-          blue: '#004B84',
-          dark: '#00355E',
-          amber: '#E38916',
-          gold: '#F2A71B',
+          blue: '#004482',
+          dark: '#002F5C',
+          amber: '#D8712F',
+          gold: '#E2972C',
+          gray: '#585858',
           surface: '#F8FAFC',
           ink: '#334155',
         },
