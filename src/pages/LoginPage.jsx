@@ -19,8 +19,8 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
-      navigate('/mi-perfil');
+      const loggedUser = await login(email, password);
+      navigate(loggedUser.role === 'admin' ? '/admin' : '/mi-perfil');
     } catch (err) {
       setError(err.message || 'No se pudo iniciar sesión.');
     } finally {
@@ -28,12 +28,12 @@ export default function LoginPage() {
     }
   };
 
-  const quickDemoLogin = async (demoEmail) => {
+  const quickDemoLogin = async (demoEmail, demoPassword = 'Demo1234!') => {
     setError('');
     setLoading(true);
     try {
-      await login(demoEmail, 'Demo1234!');
-      navigate('/mi-perfil');
+      const loggedUser = await login(demoEmail, demoPassword);
+      navigate(loggedUser.role === 'admin' ? '/admin' : '/mi-perfil');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -142,6 +142,21 @@ export default function LoginPage() {
                   </div>
                   <span className="rounded-full bg-red-100 px-2.5 py-0.5 font-semibold text-red-700">
                     Pago Pendiente
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => quickDemoLogin('admin@mutuality.mx', 'Admin1234!')}
+                  className="flex items-center justify-between rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-3.5 py-2.5 text-left text-xs transition hover:bg-brand-blue/10"
+                >
+                  <div>
+                    <span className="block font-bold text-brand-dark">admin@mutuality.mx</span>
+                    <span className="text-slate-500">Clave: Admin1234!</span>
+                  </div>
+                  <span className="rounded-full bg-brand-blue px-2.5 py-0.5 font-semibold text-white">
+                    Administrador
                   </span>
                 </button>
               </div>

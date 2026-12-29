@@ -5,12 +5,27 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ClientPortalPage from './pages/ClientPortalPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 import WhatsAppButton from './components/WhatsAppButton';
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+  if (user.role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
+  return children;
+}
+
+function AdminRoute({ children }) {
+  const { user } = useAuth();
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (user.role !== 'admin') {
+    return <Navigate to="/mi-perfil" replace />;
   }
   return children;
 }
@@ -29,6 +44,14 @@ export default function App() {
               <ProtectedRoute>
                 <ClientPortalPage />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminDashboardPage />
+              </AdminRoute>
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />

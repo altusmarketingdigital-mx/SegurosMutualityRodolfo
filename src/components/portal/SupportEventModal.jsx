@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, PhoneCall, CheckCircle2, HeartHandshake } from 'lucide-react';
 import { planConfig, formatCurrency, getWhatsAppUrl } from '../../config/planConfig';
+import { adminService } from '../../services/adminService';
 
 export default function SupportEventModal({ open, user, onClose }) {
   const [submitted, setSubmitted] = useState(false);
@@ -17,6 +18,14 @@ export default function SupportEventModal({ open, user, onClose }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    adminService.createEvent({
+      associateName: user.fullName,
+      policyNumber: user.policy.number,
+      beneficiaryName: form.beneficiaryName,
+      relationship: form.relationship,
+      funeralHome: form.funeralHome,
+      notes: form.notes,
+    });
     setSubmitted(true);
   };
 
