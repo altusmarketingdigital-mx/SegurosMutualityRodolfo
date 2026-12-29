@@ -1,8 +1,8 @@
 import { planConfig } from '../config/planConfig';
 
 export const STORAGE_KEYS = {
-  USERS: 'mutuality_demo_users_v1',
-  SESSION: 'mutuality_demo_session_v1',
+  USERS: 'mutuality_demo_users_v2',
+  SESSION: 'mutuality_demo_session_v2',
 };
 
 function addDays(baseDate, days) {
@@ -16,7 +16,22 @@ export function getInitialDemoUsers() {
 
   return [
     {
+      id: 'usr_admin_root',
+      role: 'admin',
+      email: 'admin@mutuality.mx',
+      password: 'Admin1234!',
+      fullName: 'Dirección Operativa Mutuality',
+      phone: planConfig.whatsappDisplay,
+      address: 'Oficina Central Seguros Mutuality',
+      company: planConfig.companyName,
+      createdAt: addDays(today, -180),
+      policy: null,
+      payments: [],
+      beneficiaries: [],
+    },
+    {
       id: 'usr_demo_active',
+      role: 'client',
       email: 'demo@mutuality.mx',
       password: 'Demo1234!',
       fullName: 'Laura Elena Martínez Gómez',
@@ -84,6 +99,7 @@ export function getInitialDemoUsers() {
     },
     {
       id: 'usr_demo_pending',
+      role: 'client',
       email: 'pendiente@mutuality.mx',
       password: 'Demo1234!',
       fullName: 'Roberto Hernández Silva',
@@ -128,6 +144,24 @@ export function getInitialDemoUsers() {
           phone: '+52 33 2910 1184',
         },
       ],
+    },
+  ];
+}
+
+export function getInitialDemoEvents() {
+  const today = new Date();
+  return [
+    {
+      id: 'EVT-2026-104',
+      date: addDays(today, -6),
+      associateName: 'Laura Elena Martínez Gómez',
+      policyNumber: 'MUT-2026-48219',
+      beneficiaryName: 'Jorge Martínez López',
+      relationship: 'Padres',
+      funeralHome: 'Funeraria Gayosso Félix Cuevas',
+      insuredAmount: planConfig.insuredAmount,
+      status: 'En coordinación',
+      notes: 'Documentación recibida. En proceso de transferencia directa a la funeraria.',
     },
   ];
 }
