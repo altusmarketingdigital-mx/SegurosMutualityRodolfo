@@ -19,6 +19,10 @@ import {
   Menu,
   X,
   PhoneCall,
+  UserPlus,
+  Copy,
+  Check,
+  MessageCircle,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import OnlinePaymentPanel from '../components/portal/OnlinePaymentPanel';
@@ -28,6 +32,7 @@ import SupportEventModal from '../components/portal/SupportEventModal';
 import { useAuth } from '../context/AuthContext';
 import { planConfig, formatCurrency, getWhatsAppUrl } from '../config/planConfig';
 import { paymentService } from '../services/paymentService';
+import { authService } from '../services/authService';
 
 const navItems = [
   { id: 'resumen', label: 'Resumen de Póliza', icon: LayoutDashboard },
@@ -35,6 +40,7 @@ const navItems = [
   { id: 'historial', label: 'Historial de Pagos', icon: ReceiptText },
   { id: 'datos', label: 'Datos del Asociado', icon: UserCog },
   { id: 'beneficiarios', label: 'Familiares Elegibles', icon: Users },
+  { id: 'asociados', label: 'Mis Asociados Directos', icon: UserPlus },
 ];
 
 export default function ClientPortalPage() {
@@ -67,6 +73,40 @@ export default function ClientPortalPage() {
     relationship: 'Cónyuge',
     phone: '',
   });
+
+  // Estado para asociados directos y enlace de referido
+  const [directAssociates, setDirectAssociates] = useState(() =>
+    authService.getDirectAssociates(user.id)
+  );
+  const [newDirect, setNewDirect] = useState({ fullName: '', phone: '', email: '' });
+  const [directError, setDirectError] = useState('');
+  const [directSuccess, setDirectSuccess] = useState('');
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const myReferralCode = user.referralCode || `REF-${user.policy.number.slice(-5)}`;
+  const myReferralUrl = `${window.location.origin}/registro?ref=${myReferralCode}`;
+
+  const handleCopyReferral = () => {
+    navigator.clipboard.writeText(myReferralUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleRegisterDirect = (e) => {
+    e.preventDefault();
+    setDirectError('');
+    setDirectSuccess('');
+    try {
+      const created = authService.registerDirectAssociate(user, newDirect);
+      setDirectAssociates(authService.getDirectAssociates(user.id));
+      setNewDirect({ fullName: '', phone: '', email: '' });
+      setDirectSuccess(
+        `Asociado ${created.fullName} registrado con póliza ${created.policy.number} (clave temporal: Mutuality2026!).`
+      );
+    } catch (err) {
+      setDirectError(err.message || 'No se pudo registrar al asociado directo.');
+    }
+  };
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
@@ -697,6 +737,166 @@ export default function ClientPortalPage() {
                       </div>
                     ))
                   )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'asociados' && (
+            <div className="space-y-6">
+              {/* Enlace de referido personal */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-bold text-brand-dark">
+                      Tu Enlace de Invitación (Asociados Directos)
+                    </h2>
+                    <p className="mt-0.5 text-sm text-slate-500">
+                      Mínimo <strong>3 directos activos</strong> para avanzar de rango, pero puedes
+                      registrar <strong>los directos que quieras</strong> (sin límite).
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-brand-blue/10 px-3 py-1 font-mono text-xs font-bold text-brand-blue">
+                    Código: {myReferralCode}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                  <input
+                    type="text"
+                    readOnly
+                    value={myReferralUrl}
+                    className="flex-1 rounded-xl border border-slate-200 bg-brand-surface px-3.5 py-2.5 font-mono text-xs text-slate-700"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyReferral}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-bold text-white hover:bg-brand-dark"
+                  >
+                    {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    {copiedLink ? 'Copiado' : 'Copiar enlace'}
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Te invito a afiliarte a ${planConfig.companyName} con mi enlace directo: ${myReferralUrl}`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1EBE5D]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Compartir por WhatsApp
+                  </a>
+                </div>
+              </div>
+
+              {/* Formulario para registrar directo manualmente */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h3 className="text-base font-bold text-brand-dark">
+                  Registrar un Asociado Directo ahora
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Regístralo aquí directamente o envíale tu enlace de arriba para que se afilie solo.
+                </p>
+
+                {directError && (
+                  <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+                    {directError}
+                  </div>
+                )}
+                {directSuccess && (
+                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-700">
+                    {directSuccess}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={handleRegisterDirect}
+                  className="mt-4 grid gap-3 rounded-xl bg-brand-surface p-4 sm:grid-cols-12"
+                >
+                  <div className="sm:col-span-4">
+                    <input
+                      type="text"
+                      required
+                      value={newDirect.fullName}
+                      onChange={(e) => setNewDirect({ ...newDirect, fullName: e.target.value })}
+                      placeholder="Nombre completo del asociado"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-brand-blue"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <input
+                      type="tel"
+                      required
+                      value={newDirect.phone}
+                      onChange={(e) => setNewDirect({ ...newDirect, phone: e.target.value })}
+                      placeholder="Teléfono / WhatsApp"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-brand-blue"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <input
+                      type="email"
+                      required
+                      value={newDirect.email}
+                      onChange={(e) => setNewDirect({ ...newDirect, email: e.target.value })}
+                      placeholder="Correo electrónico"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-brand-blue"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <button
+                      type="submit"
+                      className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-brand-amber px-3 py-2 text-sm font-bold text-white hover:bg-brand-gold"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                      Registrar
+                    </button>
+                  </div>
+                </form>
+
+                {/* Lista de asociados directos */}
+                <div className="mt-5">
+                  <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
+                    <span>
+                      Directos registrados: <strong>{directAssociates.length}</strong> (mínimo 3
+                      para calificar, sin tope)
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {directAssociates.length === 0 ? (
+                      <p className="py-6 text-center text-sm text-slate-500">
+                        Aún no tienes asociados directos registrados. Registra el primero arriba o
+                        comparte tu enlace.
+                      </p>
+                    ) : (
+                      directAssociates.map((assoc) => (
+                        <div
+                          key={assoc.id}
+                          className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                        >
+                          <div>
+                            <p className="text-sm font-bold text-brand-dark">{assoc.fullName}</p>
+                            <p className="text-xs text-slate-500">
+                              <span className="font-mono font-semibold text-brand-blue">
+                                {assoc.policy?.number}
+                              </span>{' '}
+                              · {assoc.email} · {assoc.phone}
+                            </p>
+                          </div>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              assoc.policy?.status === 'activa'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-red-100 text-red-700'
+                            }`}
+                          >
+                            {assoc.policy?.status === 'activa' ? 'Activa' : 'Pago pendiente'}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

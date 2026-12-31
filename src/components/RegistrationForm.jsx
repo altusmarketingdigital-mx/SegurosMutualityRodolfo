@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   User,
   Phone,
@@ -15,6 +15,7 @@ import { planConfig, formatCurrency } from '../config/planConfig';
 
 export default function RegistrationForm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { register } = useAuth();
 
   const [form, setForm] = useState({
@@ -23,6 +24,7 @@ export default function RegistrationForm() {
     email: '',
     password: '',
     company: '',
+    referralCode: searchParams.get('ref') || '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -151,6 +153,20 @@ export default function RegistrationForm() {
             />
           </div>
         </div>
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+          Código de patrocinador <span className="text-xs text-slate-400">(opcional)</span>
+        </label>
+        <input
+          type="text"
+          name="referralCode"
+          value={form.referralCode}
+          onChange={handleChange}
+          placeholder="Ej. REF-12345"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-mono text-sm uppercase text-slate-800 outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15"
+        />
       </div>
 
       <button

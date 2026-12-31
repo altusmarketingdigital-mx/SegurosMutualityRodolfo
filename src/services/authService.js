@@ -67,7 +67,7 @@ export const authService = {
     return user;
   },
 
-  async register({ fullName, phone, email, password, company = '' }) {
+  async register({ fullName, phone, email, password, company = '', referralCode = '' }) {
     await new Promise((r) => setTimeout(r, 400));
 
     const users = loadUsers();
@@ -77,17 +77,26 @@ export const authService = {
       throw new Error('Ya existe una cuenta registrada con este correo electrónico.');
     }
 
+    const cleanRef = referralCode.trim().toUpperCase();
+    const sponsor = cleanRef
+      ? users.find((u) => (u.referralCode || '').toUpperCase() === cleanRef)
+      : null;
+
     const now = new Date();
     const policyNumber = `MUT-${now.getFullYear()}-${String(Math.floor(10000 + Math.random() * 89999))}`;
+    const myReferralCode = `REF-${String(Math.floor(10000 + Math.random() * 89999))}`;
 
     const newUser = {
       id: `usr_${Date.now()}`,
+      role: 'client',
       email: normalizedEmail,
       password,
       fullName: fullName.trim(),
       phone: phone.trim(),
       address: '',
       company: company.trim(),
+      referralCode: myReferralCode,
+      sponsorId: sponsor ? sponsor.id : null,
       createdAt: now.toISOString(),
       policy: {
         number: policyNumber,
@@ -126,5 +135,54 @@ export const authService = {
       saveUsers(users);
     }
     return updatedUser;
+  },
+
+  getDirectAssociates(sponsorId) {
+    const users = loadUsers();
+    return users.filter((u) => u.sponsorId === sponsorId);
+  },
+
+  registerDirectAssociate(sponsor, { fullName, phone, email }) {
+    const users = loadUsers();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+      throw new Error('Ya existe un asociado registrado con este correo electrónico.');
+    }
+
+    const now = new Date();
+    const policyNumber = `MUT-${now.getFullYear()}-${String(Math.floor(10000 + Math.random() * 89999))}`;
+    const refCode = `REF-${String(Math.floor(10000 + Math.random() * 89999))}`;
+
+    const newAssociate = {
+      id: `usr_${Date.now()}`,
+      role: 'client',
+      email: normalizedEmail,
+      password: 'Mutuality2026!',
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      address: '',
+      company: sponsor.company || '',
+      referralCode: refCode,
+      sponsorId: sponsor.id,
+      createdAt: now.toISOString(),
+      policy: {
+        number: policyNumber,
+        status: 'inactiva',
+        monthlyCost: planConfig.monthlyCost,
+        insuredAmount: planConfig.insuredAmount,
+        nextPaymentDate: now.toISOString().split('T')[0],
+        autoRenew: false,
+        eventsUsedThisYear: 0,
+        eventsLimitPerYear: planConfig.eventsPerYear,
+        activatedAt: null,
+      },
+      payments: [],
+      beneficiaries: [],
+    };
+
+    users.push(newAssociate);
+    saveUsers(users);
+    return newAssociate;
   },
 };
