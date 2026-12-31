@@ -21,7 +21,7 @@ export const planConfig = {
   // Valores económicos del plan ($X) — Edita aquí el costo mensual y la suma asegurada
   currency: 'MXN',
   currencySymbol: '$',
-  monthlyCost: 199, // <-- Costo mensual fijo ($X / mes)
+  monthlyCost: 600, // <-- Costo mensual fijo ($X / mes)
   insuredAmount: 35000, // <-- Suma asegurada ($X) pagada directamente a la funeraria
 
   // Reglas de cobertura
