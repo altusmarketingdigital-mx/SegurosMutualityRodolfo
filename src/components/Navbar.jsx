@@ -8,6 +8,7 @@ import { planConfig, getWhatsAppUrl } from '../config/planConfig';
 const navLinks = [
   { label: 'Cómo funciona', href: '/#como-funciona' },
   { label: 'Cobertura', href: '/#cobertura' },
+  { label: 'Próximos servicios', href: '/#proximos-servicios' },
   { label: 'Condiciones', href: '/#condiciones' },
   { label: 'FAQ', href: '/#faq' },
 ];

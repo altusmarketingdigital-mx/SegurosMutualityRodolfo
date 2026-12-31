@@ -17,6 +17,8 @@ import {
   MessageCircle,
   Clock,
   Sparkles,
+  Ambulance,
+  Stethoscope,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import BrandLogo from '../components/BrandLogo';
@@ -308,6 +310,59 @@ export default function LandingPage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3.5 PRÓXIMOS SERVICIOS — EMERGENCIAS MÉDICAS */}
+      <section id="proximos-servicios" className="bg-white pb-20 pt-4 lg:pb-24">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-3xl border border-brand-amber/30 bg-gradient-to-br from-brand-surface via-white to-brand-amber/5 p-8 shadow-lg shadow-brand-blue/5 sm:p-10">
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <div className="inline-flex items-center gap-2 rounded-full bg-brand-amber/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-amber">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Próximos Servicios
+                </div>
+                <h2 className="mt-3 font-display text-2xl font-extrabold text-brand-dark sm:text-3xl">
+                  Emergencias Médicas{' '}
+                  <span className="text-brand-blue">24/7</span>
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Muy pronto ampliaremos nuestra protección patrimonial con cobertura de{' '}
+                  <strong>Emergencias Médicas</strong> para ti y tu familia: orientación médica
+                  inmediata, atención de urgencias y traslado en ambulancia cuando más lo necesites.
+                </p>
+
+                <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-brand-dark">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                    <Ambulance className="h-4 w-4 text-brand-amber" />
+                    Traslado en ambulancia
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                    <Stethoscope className="h-4 w-4 text-brand-blue" />
+                    Atención médica de urgencia
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-start justify-center lg:col-span-4 lg:items-end">
+                <span className="rounded-full bg-brand-blue px-3.5 py-1 text-xs font-bold text-white">
+                  Próximamente
+                </span>
+                <a
+                  href={getWhatsAppUrl(
+                    `Hola ${planConfig.companyName}, me interesa recibir información cuando esté disponible el servicio de Emergencias Médicas.`
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-amber px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-gold lg:w-auto"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Avísenme al lanzamiento
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
