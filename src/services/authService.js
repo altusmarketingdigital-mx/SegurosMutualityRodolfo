@@ -137,6 +137,10 @@ export const authService = {
     return updatedUser;
   },
 
+  getAllUsers() {
+    return loadUsers().filter((u) => u.role !== 'admin');
+  },
+
   getDirectAssociates(sponsorId) {
     const users = loadUsers();
     return users.filter((u) => u.sponsorId === sponsorId);
